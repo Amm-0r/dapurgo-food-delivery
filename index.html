@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DapurGo — Food Delivery App</title>
+  <meta name="description" content="Browse the food menu, search your favourite dishes, and add items to your cart with DapurGo food delivery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand" aria-label="DapurGo Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 13a8 8 0 0 1 16 0" />
+              <path d="M2 13h20" />
+              <path d="M5 13l1.2 4.5A2 2 0 0 0 8.1 19h7.8a2 2 0 0 0 1.9-1.5L19 13" />
+              <circle cx="12" cy="4.2" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="brand-text">Dapur<span>Go</span></span>
+        </a>
+
+        <button type="button" class="location-pill" id="locationBtn" aria-label="Change delivery address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span class="location-copy">
+            <small>Deliver to</small>
+            <strong id="selectedLocation">Subang Jaya SS15</strong>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Activity Navigation -->
+      <nav class="header-nav" aria-label="Main activities">
+        <button type="button" class="nav-tab is-active" data-nav="menu" id="navMenuBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7h18M3 12h18M3 17h12" />
+          </svg>
+          <span>Menu</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="search" id="navSearchBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span>Search</span>
+        </button>
+        <button type="button" class="cart-btn" id="openCartBtn" aria-label="Open shopping cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span>Cart</span>
+          <span class="cart-badge" id="headerCartCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Activity 3 Search Entry -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            Open now · Avg delivery 25 mins
+          </div>
+          <h1>Malaysian favourites &amp; comfort food, delivered hot.</h1>
+          <p class="hero-subtitle">Browse our curated menu, search by dish name, customize your order, and check out in seconds.</p>
+
+          <!-- Search Bar (Activity 3: Search Food Items) -->
+          <form class="search-box" id="searchForm" role="search" aria-label="Search food items">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              id="foodSearchInput"
+              placeholder="Search food name (e.g. Nasi Lemak, Burger, Satay)..."
+              autocomplete="off"
+              aria-label="Search food name"
+            />
+            <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button type="submit" class="search-submit-btn">Search</button>
+          </form>
+
+          <!-- Popular Search Tags & Recent Searches -->
+          <div class="search-suggestions">
+            <span class="suggestion-label">Popular:</span>
+            <div class="suggestion-chips" id="popularChips"></div>
+          </div>
+          <div class="search-suggestions recent-row" id="recentSearchesRow" hidden>
+            <span class="suggestion-label">Recent:</span>
+            <div class="suggestion-chips" id="recentChips"></div>
+            <button type="button" class="clear-recent-btn" id="clearRecentBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="hero-promo-card" aria-label="Delivery perks">
+          <div class="promo-badge">PROMO</div>
+          <p class="promo-title">Free delivery on orders above <strong>RM 50.00</strong></p>
+          <p class="promo-code-row">
+            Or use code <button type="button" class="code-pill" id="copyPromoBtn" title="Apply DAPUR10 in cart">DAPUR10</button> for 10% off
+          </p>
+          <div class="hero-stats">
+            <div>
+              <strong>8</strong>
+              <span>Fresh dishes</span>
+            </div>
+            <div>
+              <strong>4.8★</strong>
+              <span>Avg rating</span>
+            </div>
+            <div>
+              <strong>20–30m</strong>
+              <span>Delivery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity 2: View Food Menu -->
+    <section class="menu-section" id="menuSection" aria-labelledby="menuHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Freshly prepared today</p>
+            <h2 id="menuHeading">Food Menu</h2>
+          </div>
+
+          <div class="menu-controls">
+            <label class="sort-control">
+              <span>Sort by</span>
+              <select id="sortSelect" aria-label="Sort food menu">
+                <option value="popular">Popular</option>
+                <option value="rating">Top Rated</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="category-bar" id="categoryBar" role="tablist" aria-label="Food categories"></div>
+
+        <!-- Result Meta / Active Filter Indicator -->
+        <div class="results-bar">
+          <p id="resultsSummary" aria-live="polite">Showing 8 items</p>
+          <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>Reset filters</button>
+        </div>
+
+        <!-- Food Menu Grid -->
+        <div class="food-grid" id="foodGrid"></div>
+
+        <!-- Empty Search State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+              <path d="M8.5 11h5" />
+            </svg>
+          </div>
+          <h3>No matching food found</h3>
+          <p id="emptyStateText">We couldn't find any dishes matching your search. Try another keyword or browse all categories.</p>
+          <button type="button" class="btn-primary" id="emptyResetBtn">Show All Menu Items</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="footer-brand">Dapur<span>Go</span></strong>
+        <p>Food delivery demo showcasing View Food Menu, Search Food Items, and Add Food to Cart.</p>
+      </div>
+      <div class="footer-meta">
+        <span>Prices in Malaysian Ringgit (RM)</span>
+        <span>·</span>
+        <span>Ready for GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Cart Bar -->
+  <div class="floating-cart-bar" id="floatingCartBar" hidden>
+    <button type="button" class="floating-cart-trigger" id="floatingCartBtn">
+      <span class="floating-count" id="floatingCartCount">0</span>
+      <span class="floating-label">View Cart</span>
+      <strong class="floating-total" id="floatingCartTotal">RM 0.00</strong>
+    </button>
+  </div>
+
+  <!-- Food Detail Modal (Activity 4: Customize & Add to Cart) -->
+  <div class="modal-backdrop" id="foodModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalFoodTitle" id="foodModal">
+      <button type="button" class="modal-close" id="closeFoodModalBtn" aria-label="Close food details">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="modal-media">
+        <img id="modalFoodImage" src="" alt="" />
+        <span class="modal-badge" id="modalFoodBadge" hidden></span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span class="meta-category" id="modalFoodCategory"></span>
+          <span class="meta-rating" id="modalFoodRating"></span>
+          <span class="meta-prep" id="modalFoodPrep"></span>
+        </div>
+        <h3 id="modalFoodTitle"></h3>
+        <p class="modal-desc" id="modalFoodDesc"></p>
+        <p class="modal-price" id="modalFoodPrice"></p>
+
+        <!-- Spice Level (conditional) -->
+        <div class="option-group" id="spiceGroup" hidden>
+          <div class="option-header">
+            <h4>Spice Level</h4>
+            <span class="opt-pill required">Choose 1</span>
+          </div>
+          <div class="spice-options" id="spiceOptions"></div>
+        </div>
+
+        <!-- Add-ons -->
+        <div class="option-group" id="addonsGroup" hidden>
+          <div class="option-header">
+            <h4>Add-ons</h4>
+            <span class="opt-pill">Optional</span>
+          </div>
+          <div class="addon-list" id="addonList"></div>
+        </div>
+
+        <!-- Special Instructions -->
+        <div class="option-group">
+          <div class="option-header">
+            <h4>Special instructions</h4>
+            <span class="opt-pill">Optional</span>
+          </div>
+          <textarea
+            id="modalNoteInput"
+            rows="2"
+            maxlength="140"
+            placeholder="e.g. Less oil, extra sambal on the side, no cucumber..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="qty-stepper" aria-label="Quantity">
+          <button type="button" id="modalQtyDec" aria-label="Decrease quantity">−</button>
+          <span id="modalQtyValue">1</span>
+          <button type="button" id="modalQtyInc" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="button" class="btn-primary btn-add-modal" id="modalAddToCartBtn">
+          Add to Cart · <span id="modalTotalPrice">RM 0.00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delivery Location Modal -->
+  <div class="modal-backdrop" id="locationModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+      <div class="modal-sm-header">
+        <h3 id="locationModalTitle">Select Delivery Address</h3>
+        <button type="button" class="modal-close-inline" id="closeLocationModalBtn" aria-label="Close location picker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="location-list" id="locationList"></div>
+      <form class="custom-location-form" id="customLocationForm">
+        <label for="customLocationInput">Or enter your own address</label>
+        <div class="custom-location-row">
+          <input type="text" id="customLocationInput" placeholder="Street, apartment, or campus block" maxlength="80" />
+          <button type="submit" class="btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shopping Cart Drawer (Activity 4: Shopping Cart & Place Order) -->
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="cartDrawerTitle">Your Cart</h2>
+        <p id="cartHeaderSubtitle">0 items</p>
+      </div>
+      <div class="drawer-header-actions">
+        <button type="button" class="text-danger-btn" id="clearCartBtn" hidden>Clear all</button>
+        <button type="button" class="modal-close-inline" id="closeCartBtn" aria-label="Close cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Free Delivery Progress -->
+    <div class="free-delivery-banner" id="freeDeliveryBanner" hidden>
+      <p id="freeDeliveryText"></p>
+      <div class="progress-track">
+        <div class="progress-fill" id="freeDeliveryFill"></div>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="cartDrawerBody">
+      <!-- Populated dynamically -->
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="empty-cart" id="emptyCartState">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+        </div>
+        <h3>Your cart is empty</h3>
+        <p>Browse our food menu and add your favourite dishes to get started.</p>
+        <button type="button" class="btn-primary" id="browseMenuFromCartBtn">Browse Food Menu</button>
+      </div>
+
+      <!-- Promo Code & Payment inside drawer when cart has items -->
+      <div class="cart-extras" id="cartExtras" hidden>
+        <form class="promo-form" id="promoForm">
+          <input type="text" id="promoInput" placeholder="Promo code (DAPUR10 / FREEDEL)" autocomplete="off" />
+          <button type="submit" class="btn-secondary">Apply</button>
+        </form>
+        <p class="promo-feedback" id="promoFeedback" aria-live="polite" hidden></p>
+
+        <div class="payment-section">
+          <h4>Payment Method</h4>
+          <div class="payment-options">
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="DuitNow QR" checked />
+              <span>DuitNow QR</span>
+            </label>
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="Online Banking (FPX)" />
+              <span>FPX</span>
+            </label>
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="Cash on Delivery" />
+              <span>Cash</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Confirmation View -->
+      <div class="order-confirmation" id="orderConfirmation" hidden>
+        <div class="success-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h3>Order Placed Successfully!</h3>
+        <p class="order-id">Order ID: <strong id="confirmedOrderId">#DG-0000</strong></p>
+
+        <div class="order-progress">
+          <div class="step is-done">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Order confirmed</strong>
+              <small>Kitchen has received your order</small>
+            </div>
+          </div>
+          <div class="step is-active">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Preparing your food</strong>
+              <small>Freshly cooked right now</small>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-dot"></span>
+            <div>
+              <strong>Out for delivery</strong>
+              <small id="confirmedEta">Est. arrival in 25 mins</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="confirmed-summary" id="confirmedSummary"></div>
+
+        <button type="button" class="btn-primary btn-block" id="newOrderBtn">Back to Food Menu</button>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="cartFooter" hidden>
+      <div class="totals-list">
+        <div class="total-row">
+          <span>Subtotal</span>
+          <span id="subtotalValue">RM 0.00</span>
+        </div>
+        <div class="total-row">
+          <span>Delivery fee</span>
+          <span id="deliveryFeeValue">RM 4.00</span>
+        </div>
+        <div class="total-row discount-row" id="discountRow" hidden>
+          <span>Discount (<span id="discountLabel"></span>)</span>
+          <span id="discountValue">−RM 0.00</span>
+        </div>
+        <div class="total-row grand-total">
+          <strong>Total</strong>
+          <strong id="grandTotalValue">RM 0.00</strong>
+        </div>
+      </div>
+      <button type="button" class="btn-primary btn-block btn-checkout" id="placeOrderBtn">
+        Place Order · <span id="checkoutBtnTotal">RM 0.00</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
